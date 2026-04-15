@@ -1,0 +1,188 @@
+# ==========================================
+# PROYECTO: Cobertura ISP ML
+# Python ML + GeoPandas + Jupyter
+# ==========================================
+
+# ==========================================
+# DATOS (NO SUBIR - ARCHIVOS GRANDES)
+# ==========================================
+data/raw/**
+data/processed/**
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Excepciones: permitir archivos pequeños de muestra (si existen)
+# !data/raw/sample.geojson
+
+# ==========================================
+# MODELOS ENTRENADOS (ARCHIVOS GRANDES)
+# ==========================================
+models/**
+!models/.gitkeep
+*.h5
+*.pkl
+*.joblib
+*.pt
+*.pth
+
+# ==========================================
+# ENTORNO VIRTUAL
+# ==========================================
+venv/
+env/
+ENV/
+.venv
+.env
+
+# ==========================================
+# PYTHON
+# ==========================================
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# ==========================================
+# JUPYTER NOTEBOOK
+# ==========================================
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+*.ipynb_checkpoints
+
+# Jupyter Notebook metadata
+.jupyter/
+.local/
+
+# ==========================================
+# VISUALIZACIONES GENERADAS
+# ==========================================
+# Descomentar si no quieres subir imágenes generadas
+# *.png
+# *.jpg
+# *.jpeg
+# *.svg
+# !docs/images/*.png  # Excepto las de documentación
+
+# ==========================================
+# SISTEMA OPERATIVO
+# ==========================================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Linux
+*~
+.directory
+
+# ==========================================
+# EDITORES / IDEs
+# ==========================================
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# PyCharm
+.idea/
+*.iml
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+
+# ==========================================
+# LOGS
+# ==========================================
+*.log
+logs/
+*.log.*
+
+# ==========================================
+# CONFIGURACIÓN LOCAL
+# ==========================================
+.env.local
+config.local.py
+secrets.json
+
+# ==========================================
+# ARCHIVOS TEMPORALES
+# ==========================================
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+
+# ==========================================
+# DATASETS EXTERNOS (DANE, OSM)
+# ==========================================
+# Shapefiles DANE (muy grandes)
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.xml
+
+# ==========================================
+# ARCHIVOS COMPRIMIDOS
+# ==========================================
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
