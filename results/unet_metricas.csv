@@ -1,0 +1,2 @@
+modelo,epocas,val_loss,test_loss_mean,psnr_mean,psnr_std,ssim_mean,ssim_std
+UNet Fibra,70,0.0166,0.0196,27.73,15.62,0.9674,0.0288
