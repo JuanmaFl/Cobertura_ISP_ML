@@ -1,0 +1,2 @@
+modelo,epocas,val_loss,test_loss_mean,psnr_mean,psnr_std,ssim_mean,ssim_std
+AutoEncoder Baseline,126,0.0209,0.0236,21.8,6.22,0.9602,0.0302
