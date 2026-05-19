@@ -186,3 +186,5 @@ temp/
 *.tar.gz
 *.rar
 *.7z
+notebooks/cache/ 
+models/*.pth 
