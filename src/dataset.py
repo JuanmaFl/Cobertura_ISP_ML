@@ -1,81 +1,47 @@
-"""
-src/dataset.py
-Dataset PyTorch para el proyecto de reconstruccion de fibra optica.
-"""
-
+"""src/dataset.py"""
 import torch
 from torch.utils.data import Dataset
 import numpy as np
 import pandas as pd
-from PIL import Image
 from pathlib import Path
 
-
 class FibraDataset(Dataset):
-    """
-    Dataset de pares (entrada_con_gap, target_completo) de imagenes
-    de infraestructura de fibra optica rasterizadas.
-
-    Cada muestra es un par de tensores float32 de forma (3, 128, 128)
-    con valores normalizados en [0, 1].
-
-    Parameters
-    ----------
-    dataset_dir : Path o str, directorio con subcarpetas images/ e images_gap/
-    split       : "train", "val" o "test"
-    transform   : transformacion adicional de torchvision (opcional)
-
-    Uso
-    ---
-    from src.dataset import FibraDataset
-    from torch.utils.data import DataLoader
-
-    train_ds = FibraDataset(dataset_dir="data/processed/dataset", split="train")
-    train_dl = DataLoader(train_ds, batch_size=16, shuffle=True)
-
-    for entrada, target in train_dl:
-        # entrada: (B, 3, 128, 128) con gap
-        # target : (B, 3, 128, 128) completo
-        pass
-    """
-
-    def __init__(self, dataset_dir, split="train", transform=None):
-        self.images_dir     = Path(dataset_dir) / "images"
-        self.images_gap_dir = Path(dataset_dir) / "images_gap"
-        self.transform      = transform
-
-        split_csv = Path(dataset_dir) / "split.csv"
-        df = pd.read_csv(split_csv)
-        self.filenames = df[df["split"] == split]["filename"].tolist()
-
-        if len(self.filenames) == 0:
-            raise ValueError(f"No se encontraron imagenes para split='{split}'. "
-                             f"Verifica split.csv en {dataset_dir}")
-
-    def __len__(self):
-        return len(self.filenames)
-
+    def __init__(self, dataset_dir, split='train'):
+        self.targets_dir  = Path(dataset_dir)/'targets'
+        self.entradas_dir = Path(dataset_dir)/'entradas'
+        df = pd.read_csv(Path(dataset_dir)/'split.csv')
+        df = df[df['split']==split].reset_index(drop=True)
+        if len(df)==0: raise ValueError(f'No hay imagenes para split={split}')
+        self.filenames   = df['filename'].tolist()
+        self.lat_centros = df['lat_centro'].tolist()
+        self.lon_centros = df['lon_centro'].tolist()
+        self.tile_ids    = df['tile_id'].tolist()
+    def __len__(self): return len(self.filenames)
     def __getitem__(self, idx):
         fname = self.filenames[idx]
-
-        # Cargar target (imagen completa)
-        target_path = self.images_dir / fname
-        target_pil  = Image.open(target_path).convert("RGB")
-        target_np   = np.array(target_pil, dtype=np.float32) / 255.0
-        target      = torch.from_numpy(target_np).permute(2, 0, 1)  # CHW
-
-        # Cargar entrada (imagen con gap)
-        entrada_path = self.images_gap_dir / fname
-        entrada_pil  = Image.open(entrada_path).convert("RGB")
-        entrada_np   = np.array(entrada_pil, dtype=np.float32) / 255.0
-        entrada      = torch.from_numpy(entrada_np).permute(2, 0, 1)  # CHW
-
-        if self.transform:
-            target  = self.transform(target)
-            entrada = self.transform(entrada)
-
+        target  = torch.from_numpy(np.load(self.targets_dir/fname))
+        entrada = torch.from_numpy(np.load(self.entradas_dir/fname))
         return entrada, target
+    def get_coords(self, idx): return self.lat_centros[idx], self.lon_centros[idx]
+    def __repr__(self): return f'FibraDataset | {len(self)} muestras | entrada=(8,128,128) | target=(7,128,128)'
 
-    def __repr__(self):
-        return (f"FibraDataset | {len(self)} muestras | "
-                f"shape=(3, 128, 128) | valores=[0,1]")
+def precision_fibra(pred, target, threshold=0.5):
+    """TP/(TP+FP) — detecta alucinaciones. Solo canales 0-2 (fibra)."""
+    pred_bin   = (pred[:,:3]>threshold).float()
+    target_bin = (target[:,:3]>threshold).float()
+    TP = (pred_bin*target_bin).sum()
+    FP = (pred_bin*(1-target_bin)).sum()
+    return (TP/(TP+FP+1e-8)).item()
+
+def recall_fibra(pred, target, threshold=0.5):
+    """TP/(TP+FN) — detecta pixeles faltantes. Solo canales 0-2."""
+    pred_bin   = (pred[:,:3]>threshold).float()
+    target_bin = (target[:,:3]>threshold).float()
+    TP = (pred_bin*target_bin).sum()
+    FN = ((1-pred_bin)*target_bin).sum()
+    return (TP/(TP+FN+1e-8)).item()
+
+def f1_fibra(pred, target, threshold=0.5):
+    """F1 = 2*P*R/(P+R). Ignora fondo negro. Equivalente al Dice Score."""
+    p=precision_fibra(pred,target,threshold); r=recall_fibra(pred,target,threshold)
+    return 2*p*r/(p+r+1e-8)
