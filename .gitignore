@@ -188,3 +188,4 @@ temp/
 *.7z
 notebooks/cache/ 
 models/*.pth 
+src/validar_tiles_2km.py 
